@@ -139,6 +139,10 @@
 
 - **MAX_USERS:** 10000 -> 70000 (`Config.h`).
 
+- **Serial baud rate:** 921600 -> 2000000 (`SERIAL_BAUD` in `Config.h`). The
+  Python CLI auto-matches this rate; a v1.0.0 CLI talking to v1.0.1 firmware
+  (or vice versa) will see garbled output until both sides are updated.
+
 - **Line buffer:** `kLineBufCapacity` raised from 4096 to 16384 to support
   ~100 users per `batch_add` line. Serial RX ring buffer is now sized
   from this constant so the two can't diverge.
