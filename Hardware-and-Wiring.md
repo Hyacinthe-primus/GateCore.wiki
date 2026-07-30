@@ -25,8 +25,6 @@
 
 ## PN532: Configuring SPI Mode
 
-![Project Wiring](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/Wiring.png)
-
 | SW1 | SW2 | Mode                  |
 |-----|-----|-----------------------|
 | ON  | OFF | **SPI** (use this)    |
@@ -39,7 +37,7 @@ DIP switches are wrong or MISO/MOSI are swapped.
 
 ## Wiring
 
-A wiring diagram (`Wiring.png`) ships in the repo root.
+![Project Wiring](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/Wiring.png)
 
 ### SPI: ESP32-S3 to PN532
 
