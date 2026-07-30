@@ -25,6 +25,8 @@
 
 ## PN532: Configuring SPI Mode
 
+![Project Wiring](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/Wiring.png)
+
 | SW1 | SW2 | Mode                  |
 |-----|-----|-----------------------|
 | ON  | OFF | **SPI** (use this)    |
