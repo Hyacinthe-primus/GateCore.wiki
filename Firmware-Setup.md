@@ -21,13 +21,16 @@ Some ESP32-S3 boards need the BOOT button held while the upload starts.
 ## arduino-cli on Windows
 
 ```powershell
+.\firmware\uploader.ps1 -Setup
 .\firmware\uploader.ps1 -Port COM5 -File firmware\firmware.ino
 .\firmware\uploader.ps1 -Port COM5 -File firmware\firmware.ino -Monitor
-.\firmware\uploader.ps1 -Port COM5 -Monitor
+.\firmware\uploader.ps1 -Port COM5 -MonitorOnly
+.\firmware\uploader.ps1 -List
 ```
 
-The last command opens the monitor without compiling or uploading. The monitor
-defaults to 2000000 baud; `-Baudrate` changes it.
+`-Port` can be omitted when exactly one COM port is present. `-MonitorOnly`
+opens the monitor without compiling or uploading. The monitor defaults to
+2000000 baud; `-Baudrate` changes it.
 
 If PowerShell blocks the script:
 

@@ -120,7 +120,13 @@ On Linux and macOS, the setup script installs the ESP32 core and libraries:
 ./firmware/uploader.sh --setup
 ```
 
-On Windows, configure arduino-cli once by hand:
+On Windows, the setup switch does the same thing:
+
+```powershell
+.\firmware\uploader.ps1 -Setup
+```
+
+If you prefer to run the commands yourself:
 
 ```powershell
 arduino-cli config init
