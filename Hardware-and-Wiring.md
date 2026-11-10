@@ -1,75 +1,73 @@
 # Hardware and Wiring
 
-## Hardware Required
+## Parts
 
-| Component                | Notes                                                        |
-|---------------------------|---------------------------------------------------------------|
-| ESP32-S3 dev board         | QFN56, rev v0.2, 8MB Octal PSRAM, 16MB Flash, 40MHz XTAL (as tested) |
-| PN532 NFC/RFID module V3   | Must be set to **SPI mode** via onboard DIP switches, see below |
-| 16x2 LCD with PCA8574 I2C backpack | Address is usually `0x27` or `0x3F`, see [Troubleshooting](Troubleshooting) |
-| Passive buzzer              | Connected to GPIO 6, see below |
-| USB-C / micro-USB cable    | Data-capable, not charge-only                                 |
-| Breadboard + jumper wires  |                                                                |
-| Wi-Fi network (2.4GHz)     | Required for NTP time sync -- see [Python CLI Guide](Python-CLI-Guide) |
+| Part | Notes |
+|---|---|
+| ESP32-S3 development board | Tested with a QFN56 v0.2 board, 8 MB octal PSRAM, 16 MB flash, 40 MHz crystal |
+| PN532 NFC/RFID module V3 | Must be switched to SPI mode |
+| 16x2 LCD with PCA8574 I2C backpack | Usually at `0x27` or `0x3F` |
+| Passive buzzer | Connected to GPIO 6 |
+| USB data cable | Some USB cables are charge-only |
+| Breadboard and jumper wires | |
+| 2.4 GHz Wi-Fi network | Needed for NTP; admin badges still work without it |
 
-## Software Required
+The firmware is built with the ESP32 Arduino core 3.x. It also needs
+`Adafruit PN532`, `LiquidCrystal I2C` and `ArduinoJson` 7.x. Installation steps
+for all three systems are on [Installation](Installation).
 
-- **Arduino IDE 2.x**
-- **ESP32 board package** (via Boards Manager), v3.x recommended
-- **Libraries** (Library Manager):
-  - `Adafruit PN532`
-  - `LiquidCrystal I2C` (Frank de Brabander / Marco Schwartz fork)
-  - `ArduinoJson` (v7.x)
-  - `WiFi` and `Preferences` -- ship with the ESP32 board package
-- **Python 3.9+** for the CLI, with `pip install -r python_cli/requirements.txt`
+## PN532 mode
 
-## PN532: Configuring SPI Mode
+| SW1 | SW2 | Mode |
+|---|---|---|
+| OFF | ON | SPI (use this) |
+| OFF | OFF | HSU (UART) |
+| ON | OFF | I2C |
+| ON | ON | Reserved |
 
-| SW1 | SW2 | Mode                  |
-|-----|-----|-----------------------|
-| ON  | OFF | **SPI** (use this)    |
-| OFF | OFF | HSU (UART)            |
-| OFF | ON  | I2C                   |
-| ON  | ON  | Reserved / invalid    |
-
-Set **SW1 = ON, SW2 = OFF**. If `getFirmwareVersion()` prints `0x0` at boot,
-DIP switches are wrong or MISO/MOSI are swapped.
+Set **SW1 = OFF** and **SW2 = ON**. Some clones print the switch table in a
+different order; follow the silkscreen on your board if it differs. If the
+reader does not respond, check the switches and the SPI wiring before changing
+the firmware. The boot log prints `[boot] rfid_.begin() OK` even when the PN532
+check failed, so do not use that line as proof that the reader initialized.
 
 ## Wiring
 
-![Project Wiring](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/Wiring.png)
+![Project wiring](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/Wiring.png?raw=true)
 
-### SPI: ESP32-S3 to PN532
+The diagram still carries the old "Active Buzzer" label. The firmware expects a
+passive buzzer; the connection is the same.
 
-| ESP32-S3 GPIO | PN532 Pin | Signal |
-|----------------|-----------|--------|
-| GPIO 12        | SCK       | SPI Clock |
-| GPIO 13        | MISO      | SPI Master In |
-| GPIO 11        | MOSI      | SPI Master Out |
-| GPIO 10        | SS / NSS  | Chip Select |
-| 3V3            | VCC       | Power (do **not** use 5V) |
-| GND            | GND       | Ground |
+### PN532 over SPI
 
-### I2C: ESP32-S3 to 16x2 LCD
+| ESP32-S3 | PN532 | Signal |
+|---|---|---|
+| GPIO 12 | SCK | SPI clock |
+| GPIO 13 | MISO | Master in |
+| GPIO 11 | MOSI | Master out |
+| GPIO 10 | SS / NSS | Chip select |
+| 3V3 | VCC | Power; do not use 5 V |
+| GND | GND | Ground |
 
-| ESP32-S3 GPIO  | LCD Backpack Pin  | Signal |
-|----------------|-------------------|--------|
-| GPIO 8         | SDA               | I2C Data |
-| GPIO 9         | SCL               | I2C Clock |
-| 5V             | VCC               | Power (May require an external power supply) |
-| GND            | GND               | Ground |
+### LCD over I2C
 
-### Buzzer (passive)
+| ESP32-S3 | LCD backpack | Signal |
+|---|---|---|
+| GPIO 8 | SDA | I2C data |
+| GPIO 9 | SCL | I2C clock |
+| 5V | VCC | Power; the backpack needs 5 V |
+| GND | GND | Ground |
 
-| ESP32-S3 GPIO | Buzzer Pin | Signal |
-|----------------|-----------|--------|
-| GPIO 6         | Signal/+  | PWM tone (driven via `tone()`/`ledc`) |
-| GND            | -         | Ground |
+### Buzzer
 
-Must be a **passive** buzzer (driven by PWM tone), not active. Access Granted
-plays a ~1.5s ascending 4-note tone; Access Denied plays a descending one.
+| ESP32-S3 | Buzzer | Signal |
+|---|---|---|
+| GPIO 6 | Signal / + | PWM tone |
+| GND | - | Ground |
 
-### Power
+The buzzer must be passive. The granted tone is an ascending C-major arpeggio
+(C5, E5, G5, C6); denied is a descending A-minor sequence (A4, F4, D4, A3).
+Each note lasts 375 ms.
 
-The LCD backpack requires a **5V power supply**. Power from a separate 5V
-source (or VBUS pin), and tie all GND wires together.
+Power the LCD backpack from 5 V, either from a separate supply or the board's
+VBUS pin, and connect all grounds together.

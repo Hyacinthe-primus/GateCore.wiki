@@ -1,46 +1,94 @@
 # Project Structure
 
+The repository contains two independent codebases: the Arduino sketch in
+`firmware/` and the Rust host tool in `cli/`. The CLI is a library with a thin
+binary, which keeps the serial and command layers testable without hardware.
+
 ```
 RFID_Access_Control/
-├── RFID_Access_Control.ino     # setup()/loop() only, TWDT subscription
-├── Config.h                     # pins, constants, MAX_USERS=70000, lockout + default timezone
-├── DatabaseManager.h/.cpp       # PSRAM-backed sorted array, FixedStr<N>, binary DB (users.bin), seek+write saves
-├── DisplayManager.h/.cpp        # LCD screen states (incl. renewal + lockout display)
-├── RFIDManager.h/.cpp           # PN532 hardware-SPI wrapper
-├── SerialProtocol.h/.cpp        # 16KB line buffer, raw binary sub-protocol (import_bin/export_bin), streaming sendUserList
-├── NetworkManager.h/.cpp        # Wi-Fi + NTP time sync + persisted runtime timezone (NVS) + import-safe deferral
-├── BuzzerManager.h/.cpp         # passive buzzer tone sequences (GPIO 6)
-├── SystemController.h/.cpp      # state machine + import/renewal/lockout + batch_add/find/import_bin/export_bin handlers
-├── ImportProfiler.h             # device-side import timing instrumentation (not part of stable protocol)
-├── partitions.csv               # custom 16MB layout, 12MB LittleFS cap + coredump partition
-├── CHANGELOG.md                 # release history
-├── python_cli/
-│   ├── cli.py                   # argparse entry point (17 subcommands); no subcommand -> interactive shell
-│   ├── repl.py                  # interactive shell (prompt_toolkit for input, Rich for all output)
-│   ├── commands.py              # one function per subcommand + binary/JSON import + binary/JSON export + backup-before-wipe (json/bin prompt)
-│   ├── convert.py               # JSON<->BIN codec, per-record + whole-database CRC32, MAX_NAME_LEN policy
-│   ├── serial_manager.py        # port auto-detect + boot-wait (45s) + backlog drain + write_raw/read_raw + write_only/read_only + TransportProfile
-│   ├── protocol.py              # JSON encode/decode + batch_add/import_bin/export_bin/find builders
-│   ├── database.py              # typed response parsing (incl. parse_find_result, parse_batch_add_result)
-│   ├── utils.py                 # pretty-printing (rich or plain)
-│   ├── backups/                 # auto-created; timestamped pre-wipe backups (git-ignored)
-│   └── requirements.txt
-├── tests/
-│   ├── test_convert.py             # JSON<->BIN codec, encode/decode, roundtrip
-│   ├── test_crc32.py               # canonical db_crc32: content-sensitivity + import-skip-shortcut semantics
-│   ├── test_name_length_policy.py  # MAX_NAME_LEN (48 UTF-8 bytes): single source of truth across every entry point
-│   ├── test_commands.py            # validation helpers + CSV/JSON import parsing
-│   ├── test_protocol.py            # wire protocol encode/decode, all message builders
-│   └── test_database.py            # response parsers, User model, expiration
+├── firmware/                       C++ for the ESP32 Arduino core
+│   ├── firmware.ino                setup() and loop()
+│   ├── Config.h                    pins, limits, baud, lockout, timezone defaults
+│   ├── DatabaseManager.h/.cpp      PSRAM-backed sorted array, users.bin, selective saves
+│   ├── DisplayManager.h/.cpp       LCD screens
+│   ├── RFIDManager.h/.cpp          PN532 over hardware SPI
+│   ├── SerialProtocol.h/.cpp       JSON control lines and raw bulk transfers
+│   ├── NetworkManager.h/.cpp       Wi-Fi, NTP, timezone in NVS
+│   ├── BuzzerManager.h/.cpp        passive buzzer sequences
+│   ├── SystemController.h/.cpp     state machine and command handlers
+│   ├── ImportProfiler.h/.cpp       import timing, not part of the stable protocol
+│   ├── SyncProfiler.h/.cpp         sync timing
+│   ├── MicroTimer.h                microsecond timing helper
+│   ├── partitions.csv              16 MB layout, 12 MB LittleFS, coredump partition
+│   ├── uploader.ps1                compile/upload/monitor on Windows
+│   └── uploader.sh                 compile/upload/monitor on Linux and macOS
+├── cli/                            Rust crate "rfid-cli"
+│   ├── Cargo.toml, Cargo.lock      Rust 1.90+, lockfile committed
+│   ├── src/
+│   │   ├── main.rs                 argument parsing and exit codes
+│   │   ├── lib.rs                  module map
+│   │   ├── cli.rs                  clap definitions
+│   │   ├── commands/               users, device, scan, bulk, sync
+│   │   ├── repl.rs                 interactive shell
+│   │   ├── serial.rs               discovery, framing, retries, raw transfers
+│   │   ├── protocol.rs             typed requests and responses
+│   │   ├── convert.rs              users.bin codec, CRC32, sync entries
+│   │   ├── userfile.rs             JSON, CSV and .bin I/O
+│   │   ├── database.rs             Uid, names, dates, validity
+│   │   ├── ui.rs                   messages, tables, progress bars, prompts
+│   │   ├── sync_stats.rs           timing model for sync --stats
+│   │   ├── interrupt.rs            Ctrl+C as a polled flag
+│   │   └── error.rs                one error type and exit codes
+│   ├── tests/
+│   │   ├── device_sim.rs           end-to-end tests against a firmware simulator
+│   │   └── golden/                 byte vectors for the users.bin codec
+│   └── samples/                    users_example.csv, users_example.json
+├── docs/
+│   └── firmware-1.1.0-to-1.2.0.diff
+├── .github/workflows/
+│   ├── cli.yml                     stable and 1.90 tests, clippy
+│   ├── firmware.yml                ESP32-S3 compile
+│   └── release.yml                 release archives on v* tags
+├── CHOICES_AND_MODIFICATIONS.md
+├── Wiring.png
+├── LICENSE.md
 └── README.md
 ```
 
-## Running Tests
+`cli/usersdata/` and `cli/backups/` are git-ignored because they can contain
+badge holders' names. `wiki/` is a separate Git repository and is also ignored
+by the main repository.
+
+## CLI layers
+
+Each module only depends on the ones before it in this table. That is what lets
+the serial protocol and command handlers run against the simulator.
+
+| Module | Responsibility |
+|---|---|
+| `error`, `interrupt` | Error type and exit codes; Ctrl+C as a flag |
+| `convert` | Record encoding, per-record CRC, database CRC, sync entries |
+| `database` | UID, name and date validation; `UserEntry` |
+| `userfile` | One loader and writer for JSON, CSV and `.bin` |
+| `protocol` | `Request` enum and typed response views |
+| `serial` | Port discovery, framing, retries, raw transfers |
+| `ui`, `sync_stats` | Output and sync timing |
+| `cli`, `commands`, `repl` | Command definitions, handlers, shell |
+
+`serial::Link` is the boundary between the real port and the simulator. The
+end-to-end tests implement that trait with an in-memory version of the firmware
+protocol and run the normal command handlers against it.
+
+## Tests
 
 ```bash
-python -m pytest tests/ -v
+cd cli
+cargo test --locked
 ```
 
-137 tests covering the Python CLI's codec, protocol, validation, and data
-parsing layers. No hardware required -- tests run entirely on the host
-against `convert.py`, `commands.py`, `protocol.py`, and `database.py`.
+There are 51 tests: 38 unit tests and 13 end-to-end tests. The unit tests cover
+the codec, date and name validation, parsing, protocol serialization and clap
+rules. The end-to-end tests cover import over both transports, export, sync and
+its date rules, retries, noise lines, scan events, `remove --except`, backups,
+import abort, and offline commands. See [Development](Development) for the
+local build commands.

@@ -1,197 +1,145 @@
 # Changelog
 
+Entries before v2.0.0 describe the Python CLI as it shipped at the time. Some
+flags and file-format details changed in v2.0.0; use the
+[CLI Guide](CLI-Guide) for current behavior.
+
+## v2.0.0 (firmware 1.2.0, rfid-cli 2.0.0)
+
+The host tool is now a Rust binary. The repository is split into `firmware/`
+and `cli/`, and the firmware fixes that were waiting on the port shipped as
+1.2.0. The full rationale and release notes are in
+[`CHOICES_AND_MODIFICATIONS.md`](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/CHOICES_AND_MODIFICATIONS.md).
+
+### CLI
+
+- `rfid-cli` replaces `python_cli/`. It is a single binary for Windows, Linux
+  and macOS. The shell and one-shot mode share command definitions; global
+  options are passed when the shell starts.
+- `convert SRC DST` replaces `convert.py` and converts between JSON, CSV and
+  `.bin` without a device.
+- `export` writes JSON, CSV or `.bin` according to the extension. The old CLI
+  treated every non-`.bin` file as JSON.
+- `sync --stats` shows per-stage timing, and `sync --restamp` restores the old
+  date-stamping behavior.
+- `remove --force` and `import --clear` accept `--backup-format ask|json|bin`.
+  A failed backup now aborts the wipe.
+- Global `--baud`, `--verbose` and `--no-color`, plus `RFID_PORT` and
+  `RFID_BAUD`.
+- Progress bars, a hidden Wi-Fi password prompt when stdin is a terminal, and
+  TAB completion in the shell.
+- Rust 1.90 is the minimum supported version. CI tests it alongside stable.
+
+### Firmware 1.2.0
+
+- `import_abort` and an automatic two-minute abort when a host disappears
+  during an import.
+- An optional `continuous` flag on `enter_scan_mode` keeps scan mode armed
+  between cards.
+- Renewal now uses the correct local date, refuses an unsynced clock per card,
+  skips admin badges, and reports failures with the UID.
+- `import_bin` and `sync_apply` allocate before sending the raw-transfer
+  `ok` line.
+- `list` and `find_name` no longer round `valid_days`.
+- `removeAllExcept` sorts the keep list, uses binary search, and feeds the
+  watchdog.
+- Offline timezone changes are applied immediately.
+- The PN532 UID buffer handles 10-byte triple-size UIDs.
+- A card presented between scan re-arms no longer counts as an access attempt.
+
+### Fixed in the CLI
+
+- `sync` no longer renews undated badges every day. Existing non-admin users
+  keep the device registration date; `--restamp` changes that deliberately.
+- Invalid dates, odd-length UIDs, `nan` validity and pre-1970 dates are
+  rejected while parsing instead of crashing mid-import.
+- Non-JSON log lines no longer cause command resends. Card events are queued
+  separately from replies, and retried requests drain late replies.
+- `rename` no longer reports success for an unknown UID on a retry.
+- Raw transfers are single-attempt.
+- A failed import sends `import_abort` when firmware supports it.
+- `remove --except` refuses when none of the keep UIDs exist.
+- `import --dry-run` works without a device, and the capacity check runs before
+  `--clear`.
+
+### Known limits
+
+- Replies have no request ID. Retry safety is based on idempotency rules and a
+  drain, not an exact match.
+- `import --json-transport` remains as a fallback and is much slower than the
+  binary path.
+
 ## v1.0.1
 
-### Bug fixes
+### Fixed
 
-- **`save()` had a no-file crash window:** the bulk rewrite path did
-  `LittleFS.remove(USERS_DB_PATH)` then `LittleFS.rename(tmp, USERS_DB_PATH)`
-  as two separate calls. A power loss between them left no `users.bin` at
-  all, and `begin()` would silently recreate an empty database on the next
-  boot. Fixed: the tmp file is now verified by re-reading it and comparing
-  its CRC32 against the in-memory database *before* touching the canonical
-  file, and finalization prefers a direct `LittleFS.rename()` over the
-  existing destination (a single atomic commit) rather than remove-then-
-  rename, falling back to the old two-step sequence only if that direct
-  rename is ever rejected outright.
+- **Database save crash window.** The bulk save removed `users.bin` and then
+  renamed the temporary file. A power loss between the two calls left no
+  database. The temporary file is now verified by re-reading it and checking
+  its CRC32 before the canonical file is replaced. A direct atomic rename is
+  preferred; remove-then-rename is only a fallback.
+- **Save stack overflow.** The record-flush buffer was an 8 KB stack array on
+  an 8 KB loop-task stack. It now lives in PSRAM and is released on every
+  return path.
+- **Task watchdog reboot.** `loopTask` subscribed to the watchdog but never
+  reset it, causing a panic about 10 seconds after boot. `loop()` now resets
+  the watchdog.
+- **`list` watchdog reset with many users.** The user list is streamed inside
+  one loop iteration. The stream now feeds the watchdog every 256 users.
+- **Remove after the `fs::File::truncate()` build error.** The ESP32 core has no
+  `File::truncate()`. Removing a user now falls back to a full save; rename and
+  renewal still use a single-record seek and write.
+- **`.bin` import.** Files ending in `.bin` are detected and parsed as binary
+  instead of falling into the CSV parser.
+- **Headerless `.bin` export.** The raw `export_bin` stream carries records
+  only, so the CLI now prepends the 7-byte file header when writing a `.bin`.
 
-- **save() stack overflow:** the fixed-width binary database format (below)
-  was first implemented with its ~8KB record-flush buffer as a stack array.
-  The default Arduino loop task stack is 8192 bytes total, so that one
-  buffer alone consumed nearly all of it, leaving nothing for the rest of
-  `save()`'s call chain -- crashed with a Guru Meditation Error on the
-  first `save()`. Moved to a PSRAM heap allocation (same allocator already
-  used for `users_`/`uidIndex_`), freed via an RAII guard so every early
-  return still cleans it up.
+### Added
 
-- **TWDT reboot every ~10.25s:** `RFID_Access_Control.ino` subscribes
-  `loopTask` to the Task Watchdog Timer in `setup()` but nothing in the
-  normal `loop()` path ever called `esp_task_wdt_reset()`, so the TWDT
-  panicked ~10.2s after boot regardless of load. Fixed by adding
-  `esp_task_wdt_reset()` at the top of `loop()`.
-
-- **`list` reboots with >~15000 users:** `sendUserList()` streams the
-  entire user list inside a single `loop()` iteration -- at USB-CDC
-  speeds, tens of thousands of users take longer than the TWDT timeout.
-  Fixed by calling `esp_task_wdt_reset()` every 256 users inside the
-  streaming loop.
-
-- **`removeUser()` after `fs::File::truncate()` build error:** the arduino-
-  esp32 core's `fs::File` has no `truncate()` member (compile error, not
-  runtime). `saveSuffixFrom_()` now falls back to a full `save()` when the
-  array shrinks (removeUser), since there is no way to shrink a file in
-  place. rename/renew (no size change) still get true single-record
-  seek+write.
-
-- **`import` didn't accept `.bin` files:** any file not ending in `.json`
-  fell into the CSV parser, which choked on binary bytes. Fixed: `import`
-  now detects `.bin` by extension, validates the header, and sends the
-  bytes straight through to `import_bin`.
-
-- **`export ... .bin` produced a headerless file:** `cmd_export()` saved
-  the raw bytes from the `export_bin` wire transfer as-is, which omits
-  the 7-byte file header (magic `"RUD1"` + version + record size) since
-  that data travels in the JSON control line, not the raw stream. The
-  resulting `.bin` file would fail `_parse_import_bin()` on re-import
-  ("missing/bad header"). Fixed: `cmd_export()` now prepends
-  `convert.header_bytes()` to the output. Verified end-to-end: a
-  round-trip export->import now produces 0 skips, 5/5 matching entries.
-
-### New features
-
-- **`sync` command:** makes the device database exactly match a local
-  JSON/CSV/`.bin` file via a merge-diff (remove/add/replace) against a
-  compact (uid, per-record CRC32) manifest, instead of `import`'s
-  additive-or-fully-destructive model. One raw binary transfer for the
-  whole diff, one flash write, and a final `db_crc32` round-trip so the
-  host can confirm the two databases actually match rather than just
-  trusting an "ok" status. See `sync_begin`/`sync_manifest`/`sync_apply`
-  in the Serial Protocol Specification.
-
-- **Binary user database:** `users.json` (NDJSON) replaced with a
-  fixed-width binary format (`users.bin`) -- see `DatabaseManager.h` for
-  the full record layout. Existing `users.json` databases are migrated
-  automatically on first boot with this firmware and kept as
-  `users.json.bak`. Per-record CRC32 preserves the old format's
-  graceful-degradation property (a corrupted record is skipped, not the
-  whole database).
-
-- **Sorted array + targeted save strategies:** `users_` is now kept
-  physically sorted by UID at all times. Lookups use binary search
-  (O(log n)) directly over the sorted array -- the old `uidIndex_`
-  `std::map` was removed as redundant. Save strategies depend on the
-  operation: `renameUser()`/`renewUser()` use a single-record seek+write
-  (`saveSingleRecord_`); `addUser()` rewrites only from the insertion
-  point onward (`saveSuffixFrom_`); `removeUser()` and bulk operations
-  still do a full rewrite.
-
-- **Raw binary import/export sub-protocol:** new `import_bin` and
-  `export_bin` serial commands transfer the database as raw fixed-width
-  records with no JSON framing or ArduinoJson parsing on the device.
-  The CLI defaults to this path for both `import` and `export`, with
-  `--json-transport` falling back to the older JSON-based pipeline.
-  `.bin` files are sent/received byte-for-byte with no re-encoding.
-
-- **CRC32 fingerprint skip:** `status` now includes `db_crc32` (a CRC32
-  over every encoded record in sorted order). The CLI computes the same
-  CRC locally and skips the entire transfer + save if it matches --
-  common when re-importing the same export.
-
-- **`find` by UID (O(log n)):** `find --uid` does a device-side binary
-  search over the sorted array. Response includes `search_us` (micros
-  spent in the search only, excluding serial I/O).
-
-- **`find_name` (device-side):** `find --name` now filters on-device
-  (case-insensitive substring match on name) instead of transferring the
-  full database to the CLI for client-side filtering. Only matching
-  records cross Serial. Response includes `scan_us`.
-
-- **Backup format prompt:** `remove --force` and `import --clear` now
-  prompt for backup format (JSON or `.bin`) before wiping. `--no-backup`
-  skips the backup entirely.
-
-- **Import accepts `.bin` files:** `import users.bin` reads the on-disk
-  binary format directly and sends it byte-for-byte to `import_bin`
-  (no decode-then-re-encode round trip).
-
-- **Export to `.bin`:** `export users.bin` writes the raw on-disk format
-  (header + records) directly from the `export_bin` wire transfer. Any
-  other extension (`.json`, `.txt`, etc.) always produces JSON -- never
-  raw binary under a misleading filename.
-
-- **File encoding fallback:** import now tries utf-8-sig, then cp1252,
-  then latin-1 for JSON/CSV files, with a warning when a non-UTF-8
-  encoding is used. Fixes "can't decode byte 0xe9" failures from
-  Excel-exported CSVs on Windows/French locales.
-
-- **`import_bin`/`export_bin` raw binary transfer:** the device reads/writes
-  fixed-width records directly off Serial with no JSON framing. A stalled
-  transfer is detected (short read) and reported as an error requiring
-  reconnect -- there is no mid-stream resync for raw binary on a shared
-  serial line.
-
-- **ImportProfiler instrumentation:** device-side timing of every phase
-  during an import (JSON parse, batch loop, ACK serialize, save breakdown,
-  transport wait). Reported in the `import_result` response. Not part of
-  the stable protocol contract.
+- `sync`, using a manifest diff and one raw transfer instead of per-user
+  round trips.
+- Binary `users.bin` storage, replacing NDJSON `users.json`. Existing JSON
+  databases are migrated on first boot and kept as `users.json.bak`.
+- A sorted in-memory array with binary-search lookup. Rename and renewal use a
+  single-record save; adding rewrites from the insertion point; removal and
+  bulk operations rewrite the file.
+- Raw `import_bin` and `export_bin` transfers, with `--json-transport` as the
+  fallback. The current Rust CLI validates and filters `.bin` input rather
+  than sending arbitrary bytes; see the [CLI Guide](CLI-Guide).
+- `db_crc32` in `status`, used to skip an identical import.
+- Device-side `find` and `find_name`.
+- A backup format prompt before a wipe, with `--no-backup` to opt out.
+- A UTF-8 → Windows-1252 fallback for JSON and CSV files written by Excel.
+- Import timing instrumentation. It is diagnostic output, not a stable
+  protocol contract.
 
 ### Changed
 
-- **MAX_USERS:** 10000 -> 70000 (`Config.h`).
-
-- **Serial baud rate:** 921600 -> 2000000 (`SERIAL_BAUD` in `Config.h`). The
-  Python CLI auto-matches this rate; a v1.0.0 CLI talking to v1.0.1 firmware
-  (or vice versa) will see garbled output until both sides are updated.
-
-- **Line buffer:** `kLineBufCapacity` raised from 4096 to 16384 to support
-  ~100 users per `batch_add` line. Serial RX ring buffer is now sized
-  from this constant so the two can't diverge.
-
-- **Batch import size:** `IMPORT_BATCH_SIZE` raised from 15 to 100
-  (matches the new 16KB line buffer with >2.5x headroom).
-
-- **Boot wait:** CLI `_wait_for_ready()` timeout raised from 15s to 45s
-  to cover the first boot after flash where `LittleFS.format()` on the
-  12MB partition can take 10-30s. Post-boot backlog drain added to
-  prevent stale `status` replies from contaminating the next real command.
-
-- **`partitions.csv`:** coredump partition added (64KB at 0xF10000).
+- `MAX_USERS` from 10,000 to 70,000.
+- Serial baud rate from 921600 to 2000000.
+- Line buffer from 4 KB to 16 KB, and import batch size from 15 to 100.
+- The CLI boot wait from 15 to 45 seconds, to cover the first LittleFS format.
+- `partitions.csv` gained a 64 KB coredump partition.
 
 ## v1.0.0
 
-### Bug fixes
+### Fixed
 
-- **JSON escaping:** a user name containing `"` or `\` corrupted `users.json`
-  on the next save, which then failed to parse on the next boot and silently
-  wiped the entire database. Names are now properly JSON-escaped everywhere
-  they're written (`DatabaseManager::save()`, `SerialProtocol::sendUserList()`).
-  Control characters (newline/tab/etc.) are now rejected at validation time
-  since they'd still garble the LCD even when escaped correctly.
+- JSON escaping for names containing quotes or backslashes. A malformed
+  `users.json` could fail to load and silently wipe the database. Control
+  characters are now rejected during validation.
+- Linear scans during card checks, remove, rename and renewal. The UID index
+  is now a real lookup structure.
+- Retries could report a false failure for `add`, `remove` or `rename` when the
+  first request succeeded but its reply arrived late. Retries now account for
+  commands that are not idempotent.
 
-- **O(log n) lookups:** every badge scan, `remove`, `rename`, and `tag-renew`
-  did a linear O(n) scan over the user list despite an index existing --
-  `uidIndex_` is now a real uid-to-position map, so those operations are
-  O(log n).
+### Added
 
-- **Idempotency-aware retries:** the Python CLI could report a false failure
-  ("Duplicate UID" / "UID not found") for an `add`/`remove`/`rename` that
-  actually succeeded, if the device's reply arrived after the 2s timeout and
-  got retried. Retries are now aware these commands aren't idempotent.
-
-### New features
-
-- **Automatic backup before wipe:** `remove --force` and `import --clear`
-  now save an automatic timestamped backup of the current device database to
-  `python_cli/backups/` before wiping anything (best-effort -- a backup
-  failure is logged but does not block the operation you asked for).
-
-- **Anti-brute-force lockout:** after `MAX_CONSECUTIVE_DENIALS` (default 5)
-  consecutive denied badges, the reader stops accepting cards for
-  `LOCKOUT_DURATION_MS` (default 30s). Both tunable in `Config.h`. The
-  serial/CLI link stays fully usable during a lockout.
-
-- **Runtime timezone:** timezone is now configurable at runtime via
-  `python cli.py timezone --offset SECONDS [--dst SECONDS]` -- persisted on
-  the device (NVS), no reflash required. `Config.h`'s
-  `NTP_GMT_OFFSET_SEC`/`NTP_DAYLIGHT_OFFSET_SEC` are now only the
-  first-boot default.
+- Automatic backup before `remove --force` and `import --clear`. At the time,
+  a backup failure was only logged and did not stop the wipe; v2.0.0 changed
+  that.
+- Anti-brute-force lockout after five consecutive denials, lasting 30 seconds.
+  Serial commands remain available.
+- Runtime timezone configuration, stored in NVS. `Config.h` now supplies only
+  the first-boot defaults.

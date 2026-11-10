@@ -1,32 +1,44 @@
-# RFID Access Control (ESP32-S3)
+# RFID Access Control
 
-A standalone RFID access controller: ESP32-S3 + PN532 (hardware SPI) + 16x2
-I2C LCD + a LittleFS-backed fixed-width binary user database. The board works
-completely on its own with no PC attached; a Python CLI is provided for
-administration (adding/removing/renaming users, batch import/export, tag
-renewal, Wi-Fi provisioning, NTP time management, and card-UID scan mode),
-either as one-shot scripted commands or as an interactive `git`/`psql`-style
-shell. Users have an expiration date checked against an NTP-synced clock, and
-a passive buzzer gives audible pass/fail feedback. The database supports up
-to **70000 users** backed by PSRAM (8MB on ESP32-S3), stored in a
-fixed-width binary format (`users.bin`) with per-record CRC32 corruption
-detection and a whole-database `db_crc32` used to skip no-op imports.
+A standalone access controller for an ESP32-S3 and PN532 reader. The firmware
+reads badges over SPI, keeps up to 70,000 users in a PSRAM-backed binary
+database on LittleFS, and checks expiry against an NTP-synced clock. A 16x2
+LCD and a passive buzzer handle local feedback; the board does not need a
+computer to grant or deny access.
 
-For cloning and getting a first build/flash working, see the
-[README](https://github.com/Hyacinthe-primus/RFID_Access_Control#readme).
-This wiki covers everything past that.
+The host tool is `rfid-cli`, a single Rust binary for Windows, Linux and macOS.
+It supports one-shot commands and an interactive shell, with raw binary imports
+for large databases.
+
+Current versions: firmware **1.2.0**, `rfid-cli` **2.0.0**. The design notes and
+release fix list are in
+[`CHOICES_AND_MODIFICATIONS.md`](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/CHOICES_AND_MODIFICATIONS.md).
+
+If you are setting the project up for the first time, start with
+[Installation](Installation) and then the [CLI Guide](CLI-Guide). The
+[README](https://github.com/Hyacinthe-primus/RFID_Access_Control#readme) has the
+short version.
 
 ## Pages
 
-- **[Hardware and Wiring](Hardware-and-Wiring)** -- parts list, PN532 SPI
-  DIP-switch config, GPIO pinout for the PN532/LCD/buzzer, power notes.
-- **[Firmware Setup](Firmware-Setup)** -- Arduino IDE board options, library
-  list, serial port / baud rate configuration.
-- **[Python CLI Guide](Python-CLI-Guide)** -- install, the interactive shell,
-  user schema and expiration rules, batch import/export, the name-length
-  policy, the user limit, tag renewal, Wi-Fi/NTP/timezone.
-- **[Serial Protocol Specification](Serial-Protocol-Specification)** -- the
-  full newline-delimited JSON wire protocol, message types both directions.
-- **[Troubleshooting](Troubleshooting)** -- symptom -> likely cause table.
-- **[Project Structure](Project-Structure)** -- file-by-file layout of the
-  firmware and the Python CLI, and how to run the test suite.
+- [Installation](Installation): CLI and firmware toolchains, drivers, and
+  serial permissions.
+- [Hardware and Wiring](Hardware-and-Wiring): parts, PN532 switches, pinout,
+  and power notes.
+- [Firmware Setup](Firmware-Setup): Arduino IDE options, `arduino-cli`, and the
+  upload helpers.
+- [CLI Guide](CLI-Guide): commands, shell, file formats, import/export/sync,
+  renewal, Wi-Fi, and timezone settings.
+- [Serial Protocol Specification](Serial-Protocol-Specification): the JSON
+  control protocol and raw transfer formats.
+- [Troubleshooting](Troubleshooting): common hardware, firmware, CLI, and
+  operating-system problems.
+- [Project Structure](Project-Structure): file layout and module boundaries.
+- [Development](Development): local checks, CI, and releasing.
+- [Changelog](CHANGELOG).
+
+## Historical note
+
+The Python CLI shipped with v1.0.1 and earlier and was removed in v2.0.0. The
+[Python CLI Guide](Python-CLI-Guide) is kept for people working with those old
+releases. For current usage, use the [CLI Guide](CLI-Guide).
