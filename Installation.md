@@ -9,20 +9,20 @@ flash the board first, or do both at once.
 
 Download the archive for your platform from the
 [Releases](https://github.com/Hyacinthe-primus/RFID_Access_Control/releases)
-page and put `rfid-cli` somewhere on your `PATH`. Each archive has a `.sha256`
-file next to it.
+page and put `gatecore-cli` somewhere on your `PATH`. Each archive has a
+`.sha256` file next to it.
 
 | Archive | Platform |
 |---|---|
-| `rfid-cli-<version>-x86_64-pc-windows-msvc.zip` | Windows 10/11, 64-bit |
-| `rfid-cli-<version>-x86_64-unknown-linux-gnu.tar.gz` | Linux, 64-bit |
-| `rfid-cli-<version>-aarch64-apple-darwin.tar.gz` | macOS on Apple silicon |
-| `rfid-cli-<version>-x86_64-apple-darwin.tar.gz` | macOS on Intel |
+| `gatecore-cli-<version>-x86_64-pc-windows-msvc.zip` | Windows 10/11, 64-bit |
+| `gatecore-cli-<version>-x86_64-unknown-linux-gnu.tar.gz` | Linux, 64-bit |
+| `gatecore-cli-<version>-aarch64-apple-darwin.tar.gz` | macOS on Apple silicon |
+| `gatecore-cli-<version>-x86_64-apple-darwin.tar.gz` | macOS on Intel |
 
 The binaries are not code-signed. Windows SmartScreen may show a warning on
 first launch; choose "More info" and then "Run anyway". macOS quarantines
 downloaded binaries; clear the flag with
-`xattr -d com.apple.quarantine rfid-cli`, or build the binary yourself.
+`xattr -d com.apple.quarantine gatecore-cli`, or build the binary yourself.
 
 The Linux archive is built on Ubuntu 22.04. It needs `libudev` at runtime. If
 the binary reports a missing library or fails on an older distribution, build
@@ -35,12 +35,13 @@ then:
 
 ```bash
 git clone https://github.com/Hyacinthe-primus/RFID_Access_Control.git
-cd RFID_Access_Control/cli
+cd RFID_Access_Control/gatecore-cli
 cargo build --release --locked
 ```
 
-The binary is `target/release/rfid-cli` (`rfid-cli.exe` on Windows). To install
-it on your `PATH` instead, run `cargo install --path . --locked`.
+The binary is `target/release/gatecore-cli` (`gatecore-cli.exe` on Windows).
+To install it on your `PATH` instead, run
+`cargo install --path . --locked`.
 
 Per-platform build requirements:
 
@@ -71,7 +72,7 @@ bridge: CP210x, CH340/CH343, or the ESP32-S3's native USB.
 Check what the CLI sees:
 
 ```bash
-rfid-cli list-ports
+gatecore-cli list-ports
 ```
 
 The port tagged as an ESP32 is the one auto-detection chooses. If nothing is
@@ -117,13 +118,13 @@ Install [arduino-cli](https://arduino.github.io/arduino-cli/latest/installation/
 On Linux and macOS, the setup script installs the ESP32 core and libraries:
 
 ```bash
-./firmware/uploader.sh --setup
+./gatecore-firmware/uploader.sh --setup
 ```
 
 On Windows, the setup switch does the same thing:
 
 ```powershell
-.\firmware\uploader.ps1 -Setup
+.\gatecore-firmware\uploader.ps1 -Setup
 ```
 
 If you prefer to run the commands yourself:

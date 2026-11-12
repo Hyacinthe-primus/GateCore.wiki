@@ -1,5 +1,5 @@
-**[RFID Access Control](Home)**
-ESP32-S3, PN532, Rust CLI
+**[GateCore](Home)**
+ESP32-S3, PN532, gatecore-firmware + gatecore-cli
 
 ---
 

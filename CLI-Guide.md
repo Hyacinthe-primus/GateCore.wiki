@@ -1,20 +1,20 @@
 # CLI Guide
 
-`rfid-cli` 2.0.0 is the host tool for firmware 1.2.0. Most commands also work
+`gatecore-cli` 2.0.1 is the host tool for firmware 1.2.0. Most commands also work
 with older firmware; the places where 1.2 is required are noted below. Install
 it first, see [Installation](Installation). The examples use `COM5` on Windows,
 `/dev/ttyUSB0` on Linux and `/dev/cu.usbserial-0001` on macOS.
 
 ## Running it
 
-With a subcommand, `rfid-cli` connects, runs the command and exits. With no
+With a subcommand, `gatecore-cli` connects, runs the command and exits. With no
 subcommand, it opens an interactive shell over one connection:
 
 ```bash
-rfid-cli                          # interactive shell
-rfid-cli status                   # one-shot
-rfid-cli --port COM5 list         # explicit port
-rfid-cli list-ports               # show what the OS reports
+gatecore-cli                          # interactive shell
+gatecore-cli status                   # one-shot
+gatecore-cli --port COM5 list         # explicit port
+gatecore-cli list-ports               # show what the OS reports
 ```
 
 Global options can appear before or after the subcommand:
@@ -43,62 +43,62 @@ the device's manifest.
 
 ```bash
 # Users
-rfid-cli list                                   # alias: ls
-rfid-cli add --uid 04AABBCCDD --name "John Smith" --valid-days 30
-rfid-cli add --uid 5AF73581 --name "Hyace"      # admin badge (no --valid-days)
-rfid-cli add                                    # prompts for UID and name
-rfid-cli remove --uid 04AABBCCDD                # alias: rm
-rfid-cli remove --force                         # delete ALL users (backup first)
-rfid-cli remove --force --no-backup
-rfid-cli remove --except 04AABBCCDD,5AF73581    # keep only these UIDs
-rfid-cli rename --uid 04AABBCCDD --name "J. Smith"
-rfid-cli find --uid 04AABBCCDD                  # device-side binary search
-rfid-cli find --name smith                      # device-side substring search
+gatecore-cli list                                   # alias: ls
+gatecore-cli add --uid 04AABBCCDD --name "John Smith" --valid-days 30
+gatecore-cli add --uid 5AF73581 --name "Hyace"      # admin badge (no --valid-days)
+gatecore-cli add                                    # prompts for UID and name
+gatecore-cli remove --uid 04AABBCCDD                # alias: rm
+gatecore-cli remove --force                         # delete ALL users (backup first)
+gatecore-cli remove --force --no-backup
+gatecore-cli remove --except 04AABBCCDD,5AF73581    # keep only these UIDs
+gatecore-cli rename --uid 04AABBCCDD --name "J. Smith"
+gatecore-cli find --uid 04AABBCCDD                  # device-side binary search
+gatecore-cli find --name smith                      # device-side substring search
 
 # Bulk
-rfid-cli export users.json                      # .json, .csv or .bin by extension
-rfid-cli import users.csv                       # JSON, CSV or .bin
-rfid-cli import users.json --dry-run            # validate offline
-rfid-cli import users.json --clear              # backup, wipe, then import
-rfid-cli sync users.json                        # make the device match the file
-rfid-cli sync users.bin --dry-run               # show the diff
-rfid-cli sync users.json --stats                # timing breakdown
-rfid-cli convert users.json users.bin           # offline conversion
+gatecore-cli export users.json                      # .json, .csv or .bin by extension
+gatecore-cli import users.csv                       # JSON, CSV or .bin
+gatecore-cli import users.json --dry-run            # validate offline
+gatecore-cli import users.json --clear              # backup, wipe, then import
+gatecore-cli sync users.json                        # make the device match the file
+gatecore-cli sync users.bin --dry-run               # show the diff
+gatecore-cli sync users.json --stats                # timing breakdown
+gatecore-cli convert users.json users.bin           # offline conversion
 
 # Badges
-rfid-cli scan                                   # print the next card UID
-rfid-cli scan --infinite                        # keep scanning until Ctrl+C
-rfid-cli scan --timeout 60
-rfid-cli tag-renew 30 --quota 10                # renew 10 tags with 30 days
-rfid-cli tag-renew 0.01 --quota none            # renew until Ctrl+C
+gatecore-cli scan                                   # print the next card UID
+gatecore-cli scan --infinite                        # keep scanning until Ctrl+C
+gatecore-cli scan --timeout 60
+gatecore-cli tag-renew 30 --quota 10                # renew 10 tags with 30 days
+gatecore-cli tag-renew 0.01 --quota none            # renew until Ctrl+C
 
 # Device, network, time
-rfid-cli status                                 # database, flash use, versions, checksum
-rfid-cli netstatus                              # Wi-Fi state, SSID, IP, signal
-rfid-cli configure -w "MyWiFi"                  # password prompt
-rfid-cli ntp-time                               # device clock and drift warning
-rfid-cli ntp-sync
-rfid-cli timezone --offset 3600                 # UTC+1
-rfid-cli timezone --offset 3600 --dst 3600      # UTC+1 plus DST
-rfid-cli timezone --offset -18000               # UTC-5
+gatecore-cli status                                 # database, flash use, versions, checksum
+gatecore-cli netstatus                              # Wi-Fi state, SSID, IP, signal
+gatecore-cli configure -w "MyWiFi"                  # password prompt
+gatecore-cli ntp-time                               # device clock and drift warning
+gatecore-cli ntp-sync
+gatecore-cli timezone --offset 3600                 # UTC+1
+gatecore-cli timezone --offset 3600 --dst 3600      # UTC+1 plus DST
+gatecore-cli timezone --offset -18000               # UTC-5
 ```
 
-`rfid-cli <command> --help` lists the flags for that command.
+`gatecore-cli <command> --help` lists the flags for that command.
 
 ## Interactive shell
 
-Run `rfid-cli` with no subcommand. It finds the board, connects, and then
+Run `gatecore-cli` with no subcommand. It finds the board, connects, and then
 accepts the same commands and command flags as one-shot mode. Global options
 are set when the shell starts, not on individual lines.
 
 ```
-$ rfid-cli
-rfid(COM5)> list
-rfid(COM5)> add --uid 04AABBCCDD --name "John Smith" --valid-days 30
-rfid(COM5)> find --uid 04AABBCCDD
-rfid(COM5)> disconnect
-rfid(disconnected)> connect COM7
-rfid(COM7)> exit
+$ gatecore-cli
+gatecore(COM5)> list
+gatecore(COM5)> add --uid 04AABBCCDD --name "John Smith" --valid-days 30
+gatecore(COM5)> find --uid 04AABBCCDD
+gatecore(COM5)> disconnect
+gatecore(disconnected)> connect COM7
+gatecore(COM7)> exit
 ```
 
 - `ls` and `rm` are aliases for `list` and `remove`.
@@ -107,7 +107,7 @@ rfid(COM7)> exit
 - `version` prints the CLI, firmware and protocol versions. `help` groups the
   commands; `<command> --help` shows flags.
 - TAB completes commands, flags and file paths.
-- History is written to `~/.rfid_cli_history` when the shell exits cleanly.
+- History is written to `~/.gatecore_cli_history` when the shell exits cleanly.
 - The shell asks for confirmation on `remove --force`, `remove --except` and
   `import --clear`. It does not prompt for `sync` or a single `remove --uid`.
   One-shot commands never prompt, so scripts should use `--dry-run` where
@@ -145,7 +145,7 @@ badges fail closed with "No Time Sync".
 
 The device timezone should match the machine that stamps the dates. If they
 differ, the absolute expiry time shifts by the difference. Set it with
-`rfid-cli timezone`.
+`gatecore-cli timezone`.
 
 ### Admin badges
 
@@ -194,12 +194,12 @@ a warning.
 ## Import and export
 
 ```bash
-rfid-cli import users.json
-rfid-cli import users.bin
-rfid-cli import users.json --dry-run
-rfid-cli import users.json --clear
-rfid-cli import users.json --clear --no-backup
-rfid-cli import users.json --json-transport
+gatecore-cli import users.json
+gatecore-cli import users.bin
+gatecore-cli import users.json --dry-run
+gatecore-cli import users.json --clear
+gatecore-cli import users.json --clear --no-backup
+gatecore-cli import users.json --json-transport
 ```
 
 `import` is additive. It loads the file, encodes it in the binary record
@@ -221,9 +221,9 @@ first occurrence.
 trip. It is slower and exists for old firmware and debugging.
 
 ```bash
-rfid-cli export backup.bin
-rfid-cli export users.csv
-rfid-cli export users.json --json-transport
+gatecore-cli export backup.bin
+gatecore-cli export users.csv
+gatecore-cli export users.json --json-transport
 ```
 
 `export` chooses JSON, CSV or binary by extension. A `.bin` export uses the
@@ -251,9 +251,9 @@ does not take a backup.
 `sync` makes the device match a file exactly. It sends only the difference:
 
 ```bash
-rfid-cli sync users.json
-rfid-cli sync users.bin --dry-run
-rfid-cli sync users.json --stats
+gatecore-cli sync users.json
+gatecore-cli sync users.bin --dry-run
+gatecore-cli sync users.json --stats
 ```
 
 1. The CLI asks for `sync_begin` (the device's `db_crc32` and user count).
@@ -286,8 +286,8 @@ board reloads the flash copy and reports the failure; re-running `sync` is safe.
 ## Tag renewal
 
 ```bash
-rfid-cli tag-renew 30 --quota 10       # 10 successful renewals
-rfid-cli tag-renew 0.01 --quota none   # until Ctrl+C
+gatecore-cli tag-renew 30 --quota 10       # 10 successful renewals
+gatecore-cli tag-renew 0.01 --quota none   # until Ctrl+C
 ```
 
 The board enters renewal mode and shows "RENEWING NFC TAG / Present Card...".
@@ -303,7 +303,7 @@ cleanly and returns the board to idle.
 
 ## Wi-Fi, NTP and timezone
 
-1. `rfid-cli configure -w "MyWiFi"` stores the credentials in NVS and tries to
+1. `gatecore-cli configure -w "MyWiFi"` stores the credentials in NVS and tries to
    connect. The password is hidden only when stdin is a terminal. The
    credentials are saved before the connection test, so a failed attempt stays
    configured and is retried at boot; run the command again to replace them.
@@ -311,17 +311,17 @@ cleanly and returns the board to idle.
 2. The board attempts NTP at boot if Wi-Fi connects, then resyncs every six
    hours (`NTP_RESYNC_INTERVAL_MS`). A failed boot connection delays the next
    attempt, and an import can defer a resync.
-3. `rfid-cli timezone --offset 3600` sets the GMT offset (UTC+1) and stores it
+3. `gatecore-cli timezone --offset 3600` sets the GMT offset (UTC+1) and stores it
    in NVS. `--dst SECONDS` adds daylight saving. When connected, the board
    resyncs NTP with the new offset and rolls back if that fails. Offline, it
    applies and stores the offset and syncs later. The CLI warns when the offset
    differs from the host's.
 
 ```bash
-rfid-cli ntp-time                    # local time, UTC and drift warning
-rfid-cli ntp-sync
-rfid-cli timezone --offset 7200
-rfid-cli timezone --offset 3600 --dst 3600
+gatecore-cli ntp-time                    # local time, UTC and drift warning
+gatecore-cli ntp-sync
+gatecore-cli timezone --offset 7200
+gatecore-cli timezone --offset 3600 --dst 3600
 ```
 
 `ntp-time` warns when the device clock differs from the host by more than five

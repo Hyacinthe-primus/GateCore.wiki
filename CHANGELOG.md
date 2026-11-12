@@ -4,16 +4,41 @@ Entries before v2.0.0 describe the Python CLI as it shipped at the time. Some
 flags and file-format details changed in v2.0.0; use the
 [CLI Guide](CLI-Guide) for current behavior.
 
-## v2.0.0 (firmware 1.2.0, rfid-cli 2.0.0)
+## v2.0.1 (gatecore-firmware 1.2.0, gatecore-cli 2.0.1)
 
-The host tool is now a Rust binary. The repository is split into `firmware/`
-and `cli/`, and the firmware fixes that were waiting on the port shipped as
+This is the GateCore rename. There are no firmware, protocol or database
+changes; firmware remains 1.2.0.
+
+### Changed
+
+- Firmware moved to `gatecore-firmware/`; the sketch is now
+  `gatecore-firmware/gatecore-firmware.ino`.
+- The Rust crate and executable are now `gatecore-cli` (`gatecore_cli` for the
+  library).
+- Workflows, release assets, badges and documentation use the new names.
+- The interactive prompt is `gatecore(...)`, and shell history uses
+  `.gatecore_cli_history`.
+- The Windows uploader now has the same `-Setup`, `-List`, `-MonitorOnly`,
+  default-file and port auto-detection behavior as the shell uploader.
+- The firmware diff file is now
+  `docs/gatecore-firmware-1.1.0-to-1.2.0.diff`.
+
+### Upgrade notes
+
+Install `gatecore-cli` instead of `rfid-cli` and update any scripts or aliases
+that use the old executable name. Existing `users.bin` databases and the
+serial protocol are unchanged.
+
+## v2.0.0 (gatecore-firmware 1.2.0, gatecore-cli 2.0.0)
+
+The host tool is now a Rust binary. The repository is split into `gatecore-firmware/`
+and `gatecore-cli/`, and the firmware fixes that were waiting on the port shipped as
 1.2.0. The full rationale and release notes are in
 [`CHOICES_AND_MODIFICATIONS.md`](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/CHOICES_AND_MODIFICATIONS.md).
 
 ### CLI
 
-- `rfid-cli` replaces `python_cli/`. It is a single binary for Windows, Linux
+- `gatecore-cli` replaces `python_cli/`. It is a single binary for Windows, Linux
   and macOS. The shell and one-shot mode share command definitions; global
   options are passed when the shell starts.
 - `convert SRC DST` replaces `convert.py` and converts between JSON, CSV and

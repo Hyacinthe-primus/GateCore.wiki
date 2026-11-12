@@ -8,12 +8,12 @@
 | LCD blank or boxes | Wrong I2C address. Try `0x3F` instead of `0x27` in `Config.h`; run an I2C scanner sketch if needed. |
 | No buzzer sound | The buzzer must be passive and connected to GPIO 6. |
 | Upload fails | Some ESP32-S3 boards need the BOOT button held while the upload starts. |
-| Sketch will not open or build | Open `firmware/firmware.ino` and keep the folder name `firmware`. |
-| `esp32:esp32` not found | The board index is not registered. Run `./firmware/uploader.sh --setup` or follow [Installation](Installation). |
+| Sketch will not open or build | Open `gatecore-firmware/gatecore-firmware.ino` and keep the folder name `gatecore-firmware`. |
+| `esp32:esp32` not found | The board index is not registered. Run `./gatecore-firmware/uploader.sh --setup` or follow [Installation](Installation). |
 | Garbled serial output | The monitor is not at 2000000 baud. The CLI and monitor helpers default to that speed. |
-| `users.bin` is empty after flashing | A partition-table change erases LittleFS. Restore with `rfid-cli import backup.bin`. |
+| `users.bin` is empty after flashing | A partition-table change erases LittleFS. Restore with `gatecore-cli import backup.bin`. |
 | Every normal card is denied with "No Time Sync" | Wi-Fi is not configured or the board cannot reach an NTP server. Admin badges still work. |
-| Cards expire earlier or later than expected | The device timezone differs from the machine that stamped the dates. Run `rfid-cli timezone --offset SECONDS`. |
+| Cards expire earlier or later than expected | The device timezone differs from the machine that stamped the dates. Run `gatecore-cli timezone --offset SECONDS`. |
 | LCD shows `LOCKED - TOO MANY` / `TRIES (Ns)` | Five denied cards in a row. The lockout lasts 30 seconds; serial commands still work. |
 | Reader stays paused after a failed import | Firmware 1.2 aborts an unfinished import after two minutes without serial traffic. On older firmware, reboot the board. |
 
@@ -21,10 +21,10 @@
 
 | Symptom | Likely cause |
 |---|---|
-| "No ESP32 detected", or no port found | Run `rfid-cli list-ports`, then pass `--port` or set `RFID_PORT`. |
+| "No ESP32 detected", or no port found | Run `gatecore-cli list-ports`, then pass `--port` or set `RFID_PORT`. |
 | Every command times out | Wrong port, or the baud rate does not match `SERIAL_BAUD` on both sides. Use the UART bridge, not native USB. |
 | The first command after flashing takes a long time | The first boot formats the 12 MB LittleFS. The CLI waits up to 45 seconds for `status`. |
-| `failed to open ...: busy` or "access denied" | Another program owns the port: Arduino serial monitor, PuTTY, or a second `rfid-cli`. |
+| `failed to open ...: busy` or "access denied" | Another program owns the port: Arduino serial monitor, PuTTY, or a second `gatecore-cli`. |
 | "name ... is N UTF-8 bytes (max 48)" | The limit is bytes, not characters. Accented and non-Latin names use 2 to 4 bytes per character. |
 | "not a valid UID" | UIDs are 8 to 20 hex digits with an even count. `:`, `-` and spaces are accepted as separators. |
 | "Duplicate UID" during import | The file contains the same UID twice. The device keeps the first occurrence. `sync` instead keeps the last. |
@@ -42,9 +42,9 @@
 | Symptom | Likely cause |
 |---|---|
 | No COM port in Device Manager | Install the CP210x (Silicon Labs) or CH34x (WCH) driver. Try a different USB cable; some are charge-only. |
-| Several COM ports | Unplug the board and see which port disappears, or use `rfid-cli list-ports`. |
-| `uploader.ps1` cannot be loaded because script execution is disabled | `powershell -ExecutionPolicy Bypass -File .\firmware\uploader.ps1 ...` |
-| SmartScreen blocks `rfid-cli.exe` | "More info", then "Run anyway". Release binaries are not signed. |
+| Several COM ports | Unplug the board and see which port disappears, or use `gatecore-cli list-ports`. |
+| `uploader.ps1` cannot be loaded because script execution is disabled | `powershell -ExecutionPolicy Bypass -File .\gatecore-firmware\uploader.ps1 ...` |
+| SmartScreen blocks `gatecore-cli.exe` | "More info", then "Run anyway". Release binaries are not signed. |
 | Linker `link.exe` not found | Install the Visual Studio C++ Build Tools. rustup offers this during setup. |
 
 ## Linux
@@ -56,7 +56,7 @@
 | Port is busy for a few seconds or drops after opening | ModemManager is probing it. Stop or disable ModemManager if you do not use it. |
 | Build fails because `libudev.pc` is missing | Install `libudev-dev` and `pkg-config` (`systemd-devel` on Fedora). |
 | Prebuilt binary cannot load `libudev.so.1` | Install the runtime package (`libudev1` on Debian/Ubuntu). |
-| `uploader.sh`: "Permission denied" | `chmod +x firmware/uploader.sh`, or run `bash firmware/uploader.sh`. |
+| `uploader.sh`: "Permission denied" | `chmod +x gatecore-firmware/uploader.sh`, or run `bash gatecore-firmware/uploader.sh`. |
 
 ## macOS
 
@@ -64,4 +64,4 @@
 |---|---|
 | No port for a CH340/CH343 board | Install the WCH driver on older macOS versions; recent versions include it. |
 | Two entries per board (`tty.*` and `cu.*`) | Use the `cu.*` device. |
-| "cannot be opened because the developer cannot be verified" | `xattr -d com.apple.quarantine rfid-cli`, or build from source. |
+| "cannot be opened because the developer cannot be verified" | `xattr -d com.apple.quarantine gatecore-cli`, or build from source. |

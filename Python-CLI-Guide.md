@@ -1,7 +1,7 @@
 # Python CLI Guide
 
 > **Historical documentation.** The Python CLI shipped with v1.0.1 and earlier.
-> It was removed in v2.0.0 and replaced by `rfid-cli`. This page is for people
+> It was removed in v2.0.0 and replaced by `gatecore-cli`. This page is for people
 > still running an old checkout. Current instructions are in the
 > [CLI Guide](CLI-Guide).
 
@@ -39,7 +39,7 @@ python cli.py sync users.json
 ```
 
 The subcommand names were the same as today. Several flags were added or
-changed in `rfid-cli`; in particular, current exports choose JSON, CSV or
+changed in `gatecore-cli`; in particular, current exports choose JSON, CSV or
 binary from the file extension, and `convert` is now a subcommand. Use the old
 checkout's `--help` if you need the exact v1.0.1 interface.
 
@@ -49,7 +49,7 @@ added `ls`, `rm`, `?`, `connect`, `disconnect`, `reconnect`, `history`,
 
 ## Things that changed
 
-- `rfid-cli` uses raw binary transfers for import and export by default. The
+- `gatecore-cli` uses raw binary transfers for import and export by default. The
   old Python CLI had both paths, but its flags and defaults are not guaranteed
   to match the current tool.
 - Current `.bin` imports validate the header and filter corrupt records; they

@@ -1,12 +1,12 @@
 # Serial Protocol Specification
 
-The board and `rfid-cli` exchange UTF-8, newline-delimited JSON at 2000000 baud.
+The board and `gatecore-cli` exchange UTF-8, newline-delimited JSON at 2000000 baud.
 Each control message is one JSON object on one line. Bulk operations switch to
 raw bytes after a JSON header: `import_bin`, `export_bin`, `sync_manifest` and
 `sync_apply`.
 
 The firmware side is in `SerialProtocol.cpp` and `SystemController.cpp`; the
-CLI side is in `cli/src/protocol.rs` and `cli/src/serial.rs`.
+CLI side is in `gatecore-cli/src/protocol.rs` and `gatecore-cli/src/serial.rs`.
 
 Firmware 1.2.0 reports `protocol_version` as
 `hybrid-json-ctrl+bin-bulk/v1`. Protocol changes are additive: the CLI ignores
