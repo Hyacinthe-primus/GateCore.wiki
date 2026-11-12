@@ -6,7 +6,7 @@ library with a thin binary, which keeps the serial and command layers testable
 without hardware.
 
 ```
-RFID_Access_Control/
+GateCore/
 ├── gatecore-firmware/                  C++ for the ESP32 Arduino core
 │   ├── gatecore-firmware.ino           setup() and loop()
 │   ├── Config.h                        pins, limits, baud, lockout, timezone

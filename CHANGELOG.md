@@ -34,7 +34,7 @@ serial protocol are unchanged.
 The host tool is now a Rust binary. The repository is split into `gatecore-firmware/`
 and `gatecore-cli/`, and the firmware fixes that were waiting on the port shipped as
 1.2.0. The full rationale and release notes are in
-[`CHOICES_AND_MODIFICATIONS.md`](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/CHOICES_AND_MODIFICATIONS.md).
+[`CHOICES_AND_MODIFICATIONS.md`](https://github.com/Hyacinthe-primus/GateCore/blob/main/CHOICES_AND_MODIFICATIONS.md).
 
 ### CLI
 

@@ -33,7 +33,7 @@ check failed, so do not use that line as proof that the reader initialized.
 
 ## Wiring
 
-![Project wiring](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/Wiring.png?raw=true)
+![Project wiring](https://github.com/Hyacinthe-primus/GateCore/blob/main/Wiring.png?raw=true)
 
 The diagram still carries the old "Active Buzzer" label. The firmware expects a
 passive buzzer; the connection is the same.

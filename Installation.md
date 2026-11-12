@@ -8,7 +8,7 @@ flash the board first, or do both at once.
 ### Prebuilt binary
 
 Download the archive for your platform from the
-[Releases](https://github.com/Hyacinthe-primus/RFID_Access_Control/releases)
+[Releases](https://github.com/Hyacinthe-primus/GateCore/releases)
 page and put `gatecore-cli` somewhere on your `PATH`. Each archive has a
 `.sha256` file next to it.
 
@@ -34,8 +34,8 @@ You need Rust **1.90 or newer**. Install it from [rustup.rs](https://rustup.rs),
 then:
 
 ```bash
-git clone https://github.com/Hyacinthe-primus/RFID_Access_Control.git
-cd RFID_Access_Control/gatecore-cli
+git clone https://github.com/Hyacinthe-primus/GateCore.git
+cd GateCore/gatecore-cli
 cargo build --release --locked
 ```
 

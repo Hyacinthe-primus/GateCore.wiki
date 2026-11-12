@@ -21,6 +21,6 @@ ESP32-S3, PN532, gatecore-firmware + gatecore-cli
 
 ---
 
-[README](https://github.com/Hyacinthe-primus/RFID_Access_Control#readme)
-[Releases](https://github.com/Hyacinthe-primus/RFID_Access_Control/releases)
-[Issues](https://github.com/Hyacinthe-primus/RFID_Access_Control/issues)
+[README](https://github.com/Hyacinthe-primus/GateCore#readme)
+[Releases](https://github.com/Hyacinthe-primus/GateCore/releases)
+[Issues](https://github.com/Hyacinthe-primus/GateCore/issues)

@@ -12,11 +12,11 @@ imports for large databases.
 
 Current versions: gatecore-firmware **1.2.0**, `gatecore-cli` **2.0.1**. The
 design notes and release fix list are in
-[`CHOICES_AND_MODIFICATIONS.md`](https://github.com/Hyacinthe-primus/RFID_Access_Control/blob/main/CHOICES_AND_MODIFICATIONS.md).
+[`CHOICES_AND_MODIFICATIONS.md`](https://github.com/Hyacinthe-primus/GateCore/blob/main/CHOICES_AND_MODIFICATIONS.md).
 
 If you are setting the project up for the first time, start with
 [Installation](Installation) and then the [CLI Guide](CLI-Guide). The
-[README](https://github.com/Hyacinthe-primus/RFID_Access_Control#readme) has the
+[README](https://github.com/Hyacinthe-primus/GateCore#readme) has the
 short version.
 
 ## Pages
