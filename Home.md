@@ -2,15 +2,17 @@
 
 A standalone access controller for an ESP32-S3 and PN532 reader. The firmware
 reads badges over SPI, keeps up to 70,000 users in a PSRAM-backed binary
-database on LittleFS, and checks expiry against an NTP-synced clock. A 16x2
-LCD and a passive buzzer handle local feedback; the board does not need a
-computer to grant or deny access.
+database on LittleFS, and checks expiry against an NTP-synced clock. A 320x240
+ST7789 TFT touchscreen, onboard RGB LED and passive buzzer handle local
+feedback; the board does not need a computer to grant or deny access. A
+persisted maintenance mode can suspend RFID polling and access control from
+the CLI for service work.
 
 The host tool is `gatecore-cli`, a single Rust binary for Windows, Linux and
 macOS. It supports one-shot commands and an interactive shell, with raw binary
 imports for large databases.
 
-Current versions: gatecore-firmware **1.2.0**, `gatecore-cli` **2.0.1**. The
+Current versions: gatecore-firmware **1.3.0**, `gatecore-cli` **2.1.0**. The
 design notes and release fix list are in
 [`CHOICES_AND_MODIFICATIONS.md`](https://github.com/Hyacinthe-primus/GateCore/blob/main/CHOICES_AND_MODIFICATIONS.md).
 
@@ -28,7 +30,7 @@ short version.
 - [Firmware Setup](Firmware-Setup): Arduino IDE options, `arduino-cli`, and the
   upload helpers.
 - [CLI Guide](CLI-Guide): commands, shell, file formats, import/export/sync,
-  renewal, Wi-Fi, and timezone settings.
+  renewal, maintenance mode, Wi-Fi, and timezone settings.
 - [Serial Protocol Specification](Serial-Protocol-Specification): the JSON
   control protocol and raw transfer formats.
 - [Troubleshooting](Troubleshooting): common hardware, firmware, CLI, and

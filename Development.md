@@ -58,8 +58,8 @@ The workflows live in `.github/workflows/`.
 3. Tag and push:
 
    ```bash
-   git tag v2.0.1
-   git push origin v2.0.1
+   git tag v2.1.0
+   git push origin v2.1.0
    ```
 
 The release workflow rejects a tag that does not match `gatecore-cli/Cargo.toml`. Tags

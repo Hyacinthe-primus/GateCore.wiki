@@ -1,6 +1,6 @@
 # CLI Guide
 
-`gatecore-cli` 2.0.1 is the host tool for firmware 1.2.0. Most commands also work
+`gatecore-cli` 2.1.0 is the host tool for firmware 1.3.0. Most commands also work
 with older firmware; the places where 1.2 is required are noted below. Install
 it first, see [Installation](Installation). The examples use `COM5` on Windows,
 `/dev/ttyUSB0` on Linux and `/dev/cu.usbserial-0001` on macOS.
@@ -73,7 +73,10 @@ gatecore-cli tag-renew 30 --quota 10                # renew 10 tags with 30 days
 gatecore-cli tag-renew 0.01 --quota none            # renew until Ctrl+C
 
 # Device, network, time
-gatecore-cli status                                 # database, flash use, versions, checksum
+gatecore-cli status                                 # database, flash, versions, checksum, mode
+gatecore-cli maintenance enable                     # suspend RFID polling and access control
+gatecore-cli maintenance disable                    # reinitialize the PN532 and resume
+gatecore-cli maintenance status                     # NORMAL or MAINTENANCE
 gatecore-cli netstatus                              # Wi-Fi state, SSID, IP, signal
 gatecore-cli configure -w "MyWiFi"                  # password prompt
 gatecore-cli ntp-time                               # device clock and drift warning
@@ -300,6 +303,44 @@ the card is refused with "NTP time not synced -- cannot date the renewal".
 Firmware 1.2 includes the UID in the failure; older firmware only reports the
 message. `--quota` counts successful renewals, not attempts. Ctrl+C exits
 cleanly and returns the board to idle.
+
+## Maintenance mode
+
+```bash
+gatecore-cli maintenance enable      # stop polling, show the maintenance screen
+gatecore-cli maintenance status      # check the current operating mode
+gatecore-cli maintenance disable     # reinitialize the PN532 and resume access control
+```
+
+Maintenance mode is stored in NVS and survives reboots. There is no automatic
+timeout: the board stays in maintenance until an administrator runs
+`maintenance disable`.
+
+While the mode is active, the firmware stops polling the PN532 completely, so
+cards cannot reach the authentication pipeline. Access-grant feedback is
+suppressed, the buzzer is silenced, and the TFT shows:
+
+```text
+SYSTEM UNDER MAINTENANCE
+
+The system is temporarily unavailable.
+The system will be back soon.
+```
+
+Administrative CLI commands and diagnostics remain available: `status`,
+`list`, `add`, `remove`, `import`, `export`, `sync`, `netstatus`, NTP and
+timezone commands all work. `scan` and `tag-renew` are refused while
+maintenance is active. Toggling maintenance during an active import is also
+refused; finish or abort the import first.
+
+On `maintenance disable`, the firmware reinitializes the PN532 and resumes
+polling. The reader must see one poll with no card before it accepts a new UID,
+so remove any badge lying on the reader before presenting one. A badge left on
+the antenna cannot trigger an access decision after maintenance ends.
+
+Maintenance commands use the USB serial console, the same administrative
+boundary as the other CLI commands. RFID cards and the TFT cannot change the
+mode. Older firmware returns `Unknown command type` for these commands.
 
 ## Wi-Fi, NTP and timezone
 

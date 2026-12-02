@@ -96,7 +96,7 @@ You need the Arduino toolchain, the ESP32 board package (3.x works), and these
 libraries:
 
 - `Adafruit PN532`
-- `LiquidCrystal I2C` by Frank de Brabander
+- `LovyanGFX` 1.2.26 (ST7789 and XPT2046 touch)
 - `ArduinoJson` 7.x
 
 ### Arduino IDE 2.x
@@ -134,7 +134,7 @@ arduino-cli config init
 arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 arduino-cli core update-index
 arduino-cli core install esp32:esp32
-arduino-cli lib install "Adafruit PN532" "LiquidCrystal I2C" "ArduinoJson@7.2.1"
+arduino-cli lib install "Adafruit PN532" "LovyanGFX@1.2.26" "ArduinoJson@7.2.1"
 ```
 
 After that, use `uploader.ps1` on Windows or `uploader.sh` on Linux and macOS.

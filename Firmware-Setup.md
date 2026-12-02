@@ -74,10 +74,10 @@ default for the upload. The 2000000 baud figure is the protocol/monitor speed,
 not an Arduino IDE upload-speed option.
 
 `uploader.sh --setup` registers the ESP32 board index, installs the core and
-installs `Adafruit PN532`, `LiquidCrystal I2C`, and `ArduinoJson@7.2.1`. The
-core and the other two libraries are not version-pinned by the script, so a
-future release can change the build. The project is tested with the ESP32 core
-3.x line.
+installs `Adafruit PN532`, `LovyanGFX@1.2.26`, and `ArduinoJson@7.2.1`. The
+ESP32 core and Adafruit PN532 are not version-pinned by the script, so a future
+release can change the build. The project is tested with the ESP32 core 3.x
+line.
 
 ## Serial port and baud rate
 
@@ -95,7 +95,9 @@ disabled, so the native USB port does not carry the protocol.
 | `SERIAL_BAUD` | 2000000 | Serial speed |
 | `MAX_USERS` | 70000 | Database capacity |
 | `MAX_NAME_LEN` | 48 | Longest name, in UTF-8 bytes |
-| `LCD_I2C_ADDR` | `0x27` | Change to `0x3F` for the other common backpack |
+| `TFT_ROTATION` | 1 | 320x240 landscape; use 3 if the image is upside down |
+| `TFT_BL` | 7 | Backlight PWM pin |
+| `RGB_LED_PIN` | `RGB_BUILTIN` | Onboard status LED; override for a different board |
 | `NTP_GMT_OFFSET_SEC`, `NTP_DAYLIGHT_OFFSET_SEC` | 0, 0 | First-boot timezone; later overridden by `gatecore-cli timezone` |
 | `NTP_RESYNC_INTERVAL_MS` | 6 hours | Clock resync period |
 | `MAX_CONSECUTIVE_DENIALS` | 5 | Denied badges in a row before lockout |

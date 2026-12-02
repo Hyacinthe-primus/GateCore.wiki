@@ -4,6 +4,30 @@ Entries before v2.0.0 describe the Python CLI as it shipped at the time. Some
 flags and file-format details changed in v2.0.0; use the
 [CLI Guide](CLI-Guide) for current behavior.
 
+## v2.1.0 (gatecore-firmware 1.3.0, gatecore-cli 2.1.0)
+
+- Replaced the 16x2 I2C LCD with a 320x240 ST7789 TFT and XPT2046 touch panel.
+- Moved the PN532 to its own SPI bus so it does not share pins with the display.
+- Added a staged boot screen with progress.
+- Added touch navigation and four system-info pages for overview, access,
+  network and hardware.
+- Result and UID screens can be advanced by tapping the screen.
+- Added non-blocking RGB status feedback for boot, idle, access results,
+  database activity, scan mode, renewal, lockout and Wi-Fi.
+- Fixed the TFT staying on `DATABASE UPDATING` after an import. Import sessions
+  now restore the exact previous screen and never overwrite active results or
+  system-info pages.
+- Moved the passive buzzer to GPIO 6 and regenerated `Wiring.png` for the TFT,
+  PN532 and buzzer wiring.
+- Updated the firmware CI and upload helpers to install LovyanGFX instead of
+  the LiquidCrystal I2C library.
+- Added CLI-controlled maintenance mode (`maintenance enable|disable|status`).
+  It persists in NVS with no automatic timeout, stops PN532 polling and access
+  decisions, shows a dedicated maintenance screen, suppresses authentication
+  feedback, and reinitializes the reader on resume. Repeated commands are
+  idempotent, and a badge left on the reader cannot trigger a grant after the
+  mode ends.
+
 ## v2.0.1 (gatecore-firmware 1.2.0, gatecore-cli 2.0.1)
 
 This is the GateCore rename. There are no firmware, protocol or database

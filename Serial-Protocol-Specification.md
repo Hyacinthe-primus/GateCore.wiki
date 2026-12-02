@@ -8,7 +8,7 @@ raw bytes after a JSON header: `import_bin`, `export_bin`, `sync_manifest` and
 The firmware side is in `SerialProtocol.cpp` and `SystemController.cpp`; the
 CLI side is in `gatecore-cli/src/protocol.rs` and `gatecore-cli/src/serial.rs`.
 
-Firmware 1.2.0 reports `protocol_version` as
+Firmware 1.3.0 reports `protocol_version` as
 `hybrid-json-ctrl+bin-bulk/v1`. Protocol changes are additive: the CLI ignores
 unknown response fields, and optional fields from older firmware have defaults.
 
@@ -35,7 +35,10 @@ unknown response fields, and optional fields from older firmware have defaults.
 | `sync_apply` | `remove`, `add`, `replace` counts | Apply the raw sync stream. |
 | `enter_scan_mode` | `continuous`* | Report the next card without checking access. `continuous: true` stays armed after a card. |
 | `exit_scan_mode` | none | Leave scan mode. |
-| `status` | none | Return database, flash and version information. |
+| `status` | none | Return database, flash, version and operating-mode information. |
+| `maintenance_enable` | none | Enter maintenance, stop PN532 polling and persist the mode. |
+| `maintenance_disable` | none | Persist NORMAL, reinitialize the PN532 and resume polling. |
+| `maintenance_status` | none | Return the operating mode, reader state and polling state. |
 | `net_status` | none | Return Wi-Fi state. |
 | `get_time` | none | Return the device time. |
 | `ntp_sync` | none | Force an NTP resync. |
@@ -69,8 +72,10 @@ A `status` reply contains:
 {
   "status": "ok",
   "type": "status",
-  "firmware_version": "1.2.0",
+  "firmware_version": "1.3.0",
   "protocol_version": "hybrid-json-ctrl+bin-bulk/v1",
+  "operating_mode": "NORMAL",
+  "maintenance": false,
   "db_path": "/users.bin",
   "fs_total_bytes": 12582912,
   "fs_used_bytes": 148000,
@@ -83,6 +88,8 @@ A `status` reply contains:
 Other typed replies:
 
 ```json
+{"status":"ok","type":"maintenance_result","operating_mode":"MAINTENANCE","maintenance":true,"reader_ready":true,"message":"Maintenance mode enabled; RFID polling suspended"}
+{"status":"ok","type":"maintenance_status","operating_mode":"MAINTENANCE","maintenance":true,"reader_ready":true,"rfid_polling":false}
 {"status":"ok","type":"wifi_status","connected":true,"message":"..."}
 {"status":"ok","type":"timezone","applied":true,"gmt_offset_sec":3600,"daylight_offset_sec":0,"message":"..."}
 {"status":"ok","type":"net_status","connected":true,"ssid":"...","ip":"...","rssi":-58,"time_synced":true}
@@ -106,6 +113,13 @@ Other typed replies:
 `import_result` is sent by `import_end`. Its `added` field is the total user
 count after the save, not the number added by that import. Per-record
 rejections are reported by `import_bin_result` or `batch_add_result`.
+
+`maintenance_enable` and `maintenance_disable` are idempotent. Changing the mode
+is refused while an import is active; a request that matches the current mode
+still returns ok. The mode is stored in NVS and has no automatic timeout.
+`maintenance_status.rfid_polling` is false in maintenance, during an import, or
+when the PN532 is not ready. Disabling reinitializes the PN532 and requires one
+poll with no card before a new UID is accepted.
 
 `configure_timezone` resyncs NTP immediately when Wi-Fi is connected. Offline,
 the firmware stores and applies the offset and keeps it for the next sync.

@@ -11,11 +11,12 @@ GateCore/
 │   ├── gatecore-firmware.ino           setup() and loop()
 │   ├── Config.h                        pins, limits, baud, lockout, timezone
 │   ├── DatabaseManager.h/.cpp          PSRAM array, users.bin, selective saves
-│   ├── DisplayManager.h/.cpp           LCD screens
+│   ├── DisplayManager.h/.cpp           ST7789 screens and touch input
 │   ├── RFIDManager.h/.cpp              PN532 over hardware SPI
 │   ├── SerialProtocol.h/.cpp           JSON lines and raw bulk transfers
 │   ├── NetworkManager.h/.cpp           Wi-Fi, NTP, timezone in NVS
 │   ├── BuzzerManager.h/.cpp            passive buzzer sequences
+│   ├── StatusLed.h/.cpp                onboard RGB status feedback
 │   ├── SystemController.h/.cpp         state machine and command handlers
 │   ├── ImportProfiler.h/.cpp           import timing, not stable API
 │   ├── SyncProfiler.h/.cpp             sync timing
